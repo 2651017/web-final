@@ -1,12 +1,14 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>영화 OST·테마곡 찾기</title>
+  <title>영화 OST·테마곡 찾기 & 문화예술공연</title>
   <link rel="stylesheet" href="../../common.css">
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
   <header id="site-header"></header>
 
@@ -20,6 +22,18 @@
     </div>
 
     <ul id="ost-list" class="ost-list"></ul>
+
+    <section class="plusone-section" aria-label="문화예술공연 정보">
+      <h2>문화예술공연 정보 (플러스원)</h2>
+      <div class="plusone-search">
+        <input id="plusone-search-input" type="search" placeholder="공연 키워드 입력 후 Enter" aria-label="문화예술공연 검색">
+        <button id="plusone-search-btn" type="button">검색</button>
+      </div>
+      <div id="plusone-list" class="plusone-list"></div>
+      <p id="plusone-source" class="plusone-source">
+        데이터 출처: 문화체육관광부 · 공공데이터포털 (문화예술공연(통합))
+      </p>
+    </section>
   </main>
 
   <footer id="site-footer"></footer>
@@ -29,4 +43,5 @@
   <script src="../../common.js"></script>
   <script src="app.js"></script>
 </body>
+
 </html>

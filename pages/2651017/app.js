@@ -1,5 +1,5 @@
 /* 페이지: OST·테마곡(pages/2651017/index.html)   만든 사람: 2651017
-   맡은 기능: iTunes Search API로 영화 OST·테마곡 검색, 커버·30초 미리듣기, 상태 안내
+   맡은 기능: iTunes Search API로 영화 OST·테마곡 검색, 커버·30초 미리듣기, 상태 안내 + 문화예술공연 플러스원
    수업 밖 문법: 없음
    생성형 AI 사용 기록: README.md의 생성형 AI 사용 내역 참고 */
 
@@ -8,7 +8,7 @@ function itunesUrl(term) {
   const query = new URLSearchParams();
   query.set("term", term);
   query.set("media", "music");
-  query.set("limit", "15");
+  query.set("limit", "5");
   return "https://itunes.apple.com/search?" + query.toString();
 }
 
@@ -130,3 +130,156 @@ function initOstPage() {
 
 initOstPage();
 
+// --- 플러스원: 문화체육관광부_문화예술공연(통합) ---
+
+// 1단계: 주소 조립 (getKey, encodeURIComponent)
+function buildPlusOneUrl(keyword) {
+  const key = getKey("DATA_GO_KR_KEY");
+  if (!key) {
+    return "";
+  }
+
+  // 공공데이터포털 '문화체육관광부_문화예술공연(통합)' 명세의 요청 주소로 교체
+  const baseUrl = "https://apis.data.go.kr/...";
+  const params = new URLSearchParams();
+  params.set("serviceKey", key);
+  params.set("numOfRows", "12");
+  params.set("pageNo", "1");
+  params.set("_type", "json");
+
+  const trimmed = String(keyword || "").trim();
+  if (trimmed !== "") {
+    params.set("keyword", encodeURIComponent(trimmed));
+  }
+
+  return baseUrl + "?" + params.toString();
+}
+
+// 3단계: 응답 경로 찾기 (콘솔에서 펼쳐 본 구조에 맞게 조정)
+function extractPlusOneItems(data) {
+  console.log("문화예술공연 API 응답:", data);
+
+  if (data && data.response && data.response.body && data.response.body.items) {
+    const raw = data.response.body.items.item;
+    if (Array.isArray(raw)) {
+      return raw;
+    }
+    if (raw) {
+      return [raw];
+    }
+  }
+
+  if (data && data.body && data.body.items) {
+    const raw = data.body.items.item;
+    if (Array.isArray(raw)) {
+      return raw;
+    }
+    if (raw) {
+      return [raw];
+    }
+  }
+
+  return [];
+}
+
+// 4단계: 화면에 넣기 (escapeHTML, 푸터에 출처)
+function renderPlusOneList(listEl, items) {
+  if (items.length === 0) {
+    listEl.innerHTML = "";
+    setState(listEl, "empty", "표시할 문화예술공연 정보가 없습니다.");
+    return;
+  }
+
+  let html = "";
+  for (const item of items) {
+    const title = escapeHTML(item.title || item.TITLE || "제목 없음");
+    const place = escapeHTML(item.place || item.eventplace || "장소 미정");
+    const period = escapeHTML(item.period || item.startdate || "");
+    const genre = escapeHTML(item.realmName || item.genre || "");
+    const imgUrl = item.imgUrl || item.firstimage || "";
+
+    html +=
+      '<article class="plusone-card">' +
+      (imgUrl
+        ? '<img src="' + escapeHTML(imgUrl) + '" alt="' + title + ' 포스터" loading="lazy">'
+        : "") +
+      (genre ? '<span class="plusone-genre">' + genre + "</span>" : "") +
+      "<h3>" +
+      title +
+      "</h3>" +
+      (period ? "<p>" + period + "</p>" : "") +
+      "<p>" +
+      place +
+      "</p>" +
+      "</article>";
+  }
+
+  listEl.innerHTML = html;
+}
+
+function renderPlusOneSource() {
+  const sourceEl = document.getElementById("plusone-source");
+  if (!sourceEl) return;
+
+  sourceEl.textContent =
+    "데이터 출처: 문화체육관광부 · 공공데이터포털 (문화예술공연(통합))";
+}
+
+// 2단계: 불러오기 (await fetchJSON, try와 catch)
+async function loadPlusOne(keyword) {
+  const listEl = document.getElementById("plusone-list");
+  if (!listEl) return;
+
+  renderPlusOneSource();
+
+  const url = buildPlusOneUrl(keyword);
+  if (!url) {
+    listEl.innerHTML = "";
+    setState(
+      listEl,
+      "error",
+      "pages/2651017/keys.js에 DATA_GO_KR_KEY가 없습니다."
+    );
+    return;
+  }
+
+  setState(listEl, "loading", "문화예술공연 정보를 불러오는 중입니다.");
+
+  try {
+    const data = await fetchJSON(url);
+    const items = extractPlusOneItems(data);
+    setState(listEl, "done", "");
+    renderPlusOneList(listEl, items);
+  } catch (err) {
+    listEl.innerHTML = "";
+    setState(
+      listEl,
+      "error",
+      "문화예술공연 정보를 불러오지 못했습니다(" + err.message + ")"
+    );
+  }
+}
+
+function initPlusOne() {
+  const input = document.getElementById("plusone-search-input");
+  const btn = document.getElementById("plusone-search-btn");
+
+  if (input) {
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        loadPlusOne(input.value);
+      }
+    });
+  }
+
+  if (btn && input) {
+    btn.addEventListener("click", function () {
+      loadPlusOne(input.value);
+    });
+  }
+
+  loadPlusOne("");
+}
+
+initPlusOne();

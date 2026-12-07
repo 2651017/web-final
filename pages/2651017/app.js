@@ -145,6 +145,7 @@ function buildPlusOneUrl(keyword) {
   params.set("serviceKey", key);
   params.set("numOfRows", "12");
   params.set("pageNo", "1");
+  params.set("type", "json");
   params.set("title", String(keyword || "").trim());
 
   return baseUrl + "?" + params.toString();
@@ -212,6 +213,31 @@ function renderPlusOneList(listEl, items) {
   listEl.innerHTML = html;
 }
 
+function renderPlusOneExamples(listEl) {
+  renderPlusOneList(listEl, [
+    {
+      title: "레 미제라블",
+      type: "뮤지컬 작품 예시",
+      eventSite: "예시 작품 · 실제 공연 일정 아님",
+    },
+    {
+      title: "캣츠",
+      type: "뮤지컬 작품 예시",
+      eventSite: "예시 작품 · 실제 공연 일정 아님",
+    },
+    {
+      title: "비발디 사계",
+      type: "클래식 작품 예시",
+      eventSite: "예시 작품 · 실제 공연 일정 아님",
+    },
+    {
+      title: "모네 전시",
+      type: "전시 검색 예시",
+      eventSite: "예시 작품 · 실제 전시 일정 아님",
+    },
+  ]);
+}
+
 function renderPlusOneSource() {
   const sourceEl = document.getElementById("plusone-source");
   if (!sourceEl) return;
@@ -260,6 +286,7 @@ async function loadPlusOne(keyword) {
     if (requestId !== plusOneRequestId) return;
 
     listEl.innerHTML = "";
+    
     setState(
       listEl,
       "error",

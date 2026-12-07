@@ -129,3 +129,13 @@ function initOstPage() {
 }
 
 initOstPage();
+
+async function loadPluseOne(){
+  const result = document.getElementById("result");
+const key = getKey
+if (key===""){
+  setState(result, "error","이 폴더의 key.js에 DATA_GO_KR_KEY가 없습니다")
+  return;
+}
+setState(result, "loading","공연 정보를 불러오는 중 입니다.");
+const url=https://www.culture.go.kr/data/openapi/getSwagger.do?openApiId=0c29c361-502b-4e15-a9c3-61502bfe15c1&csrfToken=94fce7a5-e609-4462-b95c-c508c4b3cd7c&id=580;

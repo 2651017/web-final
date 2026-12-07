@@ -5,6 +5,6 @@ const CONFIG = {
   MY_ID: "2651017",
   PAGES: [
     { id: "030-4aud", name: "SNS 인증" },
-    { id: "chob334-cpu", name: "자리요" },
+    { id: "chob334-cpu", name: "자리요" }
   ]
 };

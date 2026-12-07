@@ -77,17 +77,18 @@
 
     <section id="s2">
       <h2>2. 누구를 위한 사이트인가</h2>
-      <p><b>한 줄 소개</b> : 영화 정보 탐색과 함께 영화 OST·테마곡을 검색하고 감상할 수 있는 사이트</p>
+      <p><b>한 줄 소개</b> : 영화 정보 탐색과 OST 감상, 문화예술공연 정보 검색을 제공하는 사이트</p>
       <ul>
         <li><b>보드</b> : TMDB 실시간 영화 목록 카드, 제목 검색(Enter), 정렬(평점순·최신 개봉순·제목순), 찜하기, 상세 및 플러스원 페이지 이동</li>
         <li><b>상세</b> : 영화 제목, 개봉일, 평점, 장르, 상영시간, 줄거리 및 관련 OST 페이지 연결</li>
         <li><b>OST·테마곡</b> : 곡명, 아티스트, 앨범명, 30초 미리듣기, 로딩·빈 결과·오류 상태 안내</li>
+        <li><b>문화예술공연</b> : 문화공공데이터광장 공연 검색, 작품명 예시 검색, API 제한 시 예시 정보 안내</li>
       </ul>
     </section>
 
     <section id="s3" class="wide">
-      <h2>3. 플러스원 페이지 : 영화 OST·테마곡 찾기</h2>
-      <p>영화 제목이나 키워드로 관련 OST·음악 트랙과 아티스트, 앨범 정보를 찾아보는 페이지 (<code>pages/2651017/</code>)</p>
+      <h2>3. 플러스원 페이지 : 영화 OST·테마곡 및 문화예술공연 찾기</h2>
+      <p>영화 제목으로 OST를 검색·미리듣고, 문화예술공연 API에서 작품명이나 공연명을 검색하는 페이지 (<code>pages/2651017/</code>)</p>
       <div class="tbl">
         <table>
           <thead>
@@ -97,9 +98,16 @@
           <tr>
             <td>iTunes Search API</td>
             <td>Apple</td>
-            <td><code>https://itunes.apple.com/search?term=interstellar+ost&amp;media=music&amp;limit=10</code></td>
+            <td><code>https://itunes.apple.com/search?term=interstellar+ost&amp;media=music&amp;limit=5</code></td>
             <td><code>NONE</code></td>
             <td>필요 없음(키 없는 무료 API)</td>
+          </tr>
+          <tr>
+            <td>문화예술공연(통합) API</td>
+            <td>문화공공데이터광장(KCISA)</td>
+            <td><code>https://api.kcisa.kr/openapi/CNV_060/request?serviceKey=KEY&amp;numOfRows=12&amp;pageNo=1&amp;type=json&amp;title=QUERY</code></td>
+            <td><code>DATA_GO_KR_KEY</code></td>
+            <td>플러스원 폴더의 <code>keys.js</code> 사용</td>
           </tr>
           </tbody>
         </table>
@@ -110,10 +118,10 @@
       <h2>4. 주소창 및 콘솔 호출 결과</h2>
       <figure>
         <div class="shot">
-          <div class="bar">https://itunes.apple.com/search?term=interstellar+ost&amp;media=music&amp;limit=10</div>
+          <div class="bar">https://itunes.apple.com/search?term=interstellar+ost&amp;media=music&amp;limit=5</div>
           <img src="call.png" alt="주소창 및 콘솔 호출 결과">
         </div>
-        <figcaption>call.png : 브라우저 주소창 및 F12 Console에서 <code>fetch</code> 호출 시 CORS 차단 없이 JSON 응답 객체(results 배열의 trackName, artistName, collectionName, previewUrl 등)가 정상 반환되는 화면</figcaption>
+        <figcaption>call.png : iTunes Search API가 OST 결과 JSON(results 배열의 trackName, artistName, collectionName, previewUrl 등)을 반환하는 화면</figcaption>
       </figure>
     </section>
 
@@ -126,7 +134,7 @@
         </figure>
         <figure>
           <img src="plusone.jpg" alt="플러스원 페이지 화면 스케치">
-          <figcaption>plusone.jpg : 영화 제목·OST 검색창, 트랙 목록(곡명·아티스트·앨범·미리듣기), 상태 문구 3종(로딩·빈 결과·오류) 안내 영역 구성</figcaption>
+          <figcaption>plusone.jpg : OST 검색창과 트랙 목록, 문화예술공연 검색창·작품명 예시 버튼·공연 결과 카드 및 로딩·빈 결과·오류 안내</figcaption>
         </figure>
       </div>
     </section>
@@ -144,10 +152,10 @@
       <h2>7. 13~15주차 일정과 위험·대안</h2>
       <ul>
         <li><b>13주차 (1차 점검 준비)</b> :과제 #3 코드 재사용을 통한 TMDB 실시간 보드·검색·정렬·찜·상세 구현, KOBIS 박스오피스 포스터 매칭 완성 및 1차 점검 제출</li>
-        <li><b>14주차 (플러스원 완성 및 페이지 장터)</b> : 내 플러스원 페이지에 Apple iTunes Search API연동 , 대면 수업 페이지 장터에서 동료 저장소로 PR 전송 및 동료 페이지 병합</li>
+        <li><b>14주차 (플러스원 완성 및 페이지 장터)</b> : 플러스원 페이지에 Apple iTunes Search API와 문화예술공연 API 연동, 대면 수업 페이지 장터에서 동료 저장소로 PR 전송 및 동료 페이지 병합</li>
         <li><b>15주차 (최종 점검 및 발표)</b> : 확인표 및 출처·AI 사용 내역 정리, 벨로그 발표 글 작성, 기말 프로젝트 최종 제출 및 개인 발표</li>
-        <li><b>위험</b> : 영화 제목만 검색할 경우 OST가 아닌 일반 곡이나 무관한 트랙이 섞일 수 있고, 외부 API 응답 지연·네트워크 오류 또는 빈 검색 결과가 발생할 수 있음</li>
-        <li><b>대안</b> : 검색 시 `ost` 키워드를 자동 결합하여 정확도를 높이고, `try/catch`와 `setState`를 활용해 로딩·빈 결과·오류 상태 3종 안내 및 재검색 가이드를 화면에 표시함</li>
+        <li><b>위험</b> : 외부 API 지연·네트워크 오류·빈 검색 결과와 문화예술공연 API 호출 제한(429)이 발생할 수 있음</li>
+        <li><b>대안</b> : OST 검색 시 `ost` 키워드를 활용하고 `try/catch`·`setState`로 상태를 안내하며, 문화예술공연 API는 `type=json`으로 요청하고 제한 발생 시 실제 일정이 아닌 작품 예시임을 표시함</li>
       </ul>
     </section>
   </div>

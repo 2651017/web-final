@@ -132,49 +132,43 @@ initOstPage();
 
 // --- 플러스원: 문화체육관광부_문화예술공연(통합) ---
 
-// 1단계: 주소 조립 (getKey, encodeURIComponent)
+let plusOneRequestId = 0;
+
 function buildPlusOneUrl(keyword) {
   const key = getKey("DATA_GO_KR_KEY");
   if (!key) {
     return "";
   }
 
-  // 공공데이터포털 '문화체육관광부_문화예술공연(통합)' 명세의 요청 주소로 교체
-  const baseUrl = "https://apis.data.go.kr/...";
+  const baseUrl = "https://api.kcisa.kr/openapi/CNV_060/request";
   const params = new URLSearchParams();
   params.set("serviceKey", key);
   params.set("numOfRows", "12");
   params.set("pageNo", "1");
-  params.set("_type", "json");
-
-  const trimmed = String(keyword || "").trim();
-  if (trimmed !== "") {
-    params.set("keyword", encodeURIComponent(trimmed));
-  }
+  params.set("title", String(keyword || "").trim());
 
   return baseUrl + "?" + params.toString();
 }
 
-// 3단계: 응답 경로 찾기 (콘솔에서 펼쳐 본 구조에 맞게 조정)
 function extractPlusOneItems(data) {
-  console.log("문화예술공연 API 응답:", data);
+  const itemGroups = [
+    data && data.response && data.response.body && data.response.body.items,
+    data && data.body && data.body.items,
+    data && data.items,
+  ];
 
-  if (data && data.response && data.response.body && data.response.body.items) {
-    const raw = data.response.body.items.item;
+  for (const group of itemGroups) {
+    if (!group) continue;
+
+    const raw = group.item !== undefined ? group.item : group;
     if (Array.isArray(raw)) {
       return raw;
     }
-    if (raw) {
-      return [raw];
-    }
-  }
-
-  if (data && data.body && data.body.items) {
-    const raw = data.body.items.item;
-    if (Array.isArray(raw)) {
-      return raw;
-    }
-    if (raw) {
+    if (
+      raw &&
+      typeof raw === "object" &&
+      (raw.title || raw.TITLE || raw.eventSite || raw.place)
+    ) {
       return [raw];
     }
   }
@@ -182,21 +176,21 @@ function extractPlusOneItems(data) {
   return [];
 }
 
-// 4단계: 화면에 넣기 (escapeHTML, 푸터에 출처)
 function renderPlusOneList(listEl, items) {
   if (items.length === 0) {
     listEl.innerHTML = "";
-    setState(listEl, "empty", "표시할 문화예술공연 정보가 없습니다.");
+    setState(listEl, "empty", "검색 결과가 없습니다. 다른 작품명이나 공연명으로 다시 검색해 보세요.");
     return;
   }
 
   let html = "";
   for (const item of items) {
-    const title = escapeHTML(item.title || item.TITLE || "제목 없음");
-    const place = escapeHTML(item.place || item.eventplace || "장소 미정");
+    const title = escapeHTML(item.title || item.TITLE || "제목 정보 없음");
+    const place = escapeHTML(item.eventSite || item.place || item.eventplace || "장소 정보 없음");
     const period = escapeHTML(item.period || item.startdate || "");
-    const genre = escapeHTML(item.realmName || item.genre || "");
-    const imgUrl = item.imgUrl || item.firstimage || "";
+    const genre = escapeHTML(item.type || item.realmName || item.genre || "");
+    const charge = escapeHTML(item.charge || "");
+    const imgUrl = item.imageObject || item.imgUrl || item.firstimage || "";
 
     html +=
       '<article class="plusone-card">' +
@@ -211,6 +205,7 @@ function renderPlusOneList(listEl, items) {
       "<p>" +
       place +
       "</p>" +
+      (charge ? "<p>" + charge + "</p>" : "") +
       "</article>";
   }
 
@@ -222,7 +217,7 @@ function renderPlusOneSource() {
   if (!sourceEl) return;
 
   sourceEl.textContent =
-    "데이터 출처: 문화체육관광부 · 공공데이터포털 (문화예술공연(통합))";
+    "데이터 출처: 문화체육관광부 · 문화공공데이터광장 (문화예술공연(통합))";
 }
 
 // 2단계: 불러오기 (await fetchJSON, try와 catch)
@@ -230,9 +225,17 @@ async function loadPlusOne(keyword) {
   const listEl = document.getElementById("plusone-list");
   if (!listEl) return;
 
+  const requestId = ++plusOneRequestId;
+  const searchTerm = String(keyword || "").trim();
   renderPlusOneSource();
 
-  const url = buildPlusOneUrl(keyword);
+  if (searchTerm.length < 2) {
+    listEl.innerHTML = "";
+    setState(listEl, "empty", "공연·작품명을 2자 이상 입력하거나 예시를 선택해 주세요.");
+    return;
+  }
+
+  const url = buildPlusOneUrl(searchTerm);
   if (!url) {
     listEl.innerHTML = "";
     setState(
@@ -244,13 +247,18 @@ async function loadPlusOne(keyword) {
   }
 
   setState(listEl, "loading", "문화예술공연 정보를 불러오는 중입니다.");
+  listEl.innerHTML = "";
 
   try {
     const data = await fetchJSON(url);
+    if (requestId !== plusOneRequestId) return;
+
     const items = extractPlusOneItems(data);
     setState(listEl, "done", "");
     renderPlusOneList(listEl, items);
   } catch (err) {
+    if (requestId !== plusOneRequestId) return;
+
     listEl.innerHTML = "";
     setState(
       listEl,
@@ -264,6 +272,8 @@ function initPlusOne() {
   const input = document.getElementById("plusone-search-input");
   const btn = document.getElementById("plusone-search-btn");
 
+  if (!input || !btn) return;
+
   if (input) {
     input.addEventListener("keydown", function (e) {
       if (e.key === "Enter") {
@@ -273,13 +283,23 @@ function initPlusOne() {
     });
   }
 
-  if (btn && input) {
-    btn.addEventListener("click", function () {
-      loadPlusOne(input.value);
-    });
-  }
+  btn.addEventListener("click", function () {
+    loadPlusOne(input.value);
+  });
 
-  loadPlusOne("");
+  document.querySelectorAll(".plusone-example").forEach(function (example) {
+    example.addEventListener("click", function () {
+      const keyword = example.getAttribute("data-query") || "";
+      input.value = keyword;
+      loadPlusOne(keyword);
+    });
+  });
+
+  setState(
+    document.getElementById("plusone-list"),
+    "empty",
+    "공연·작품명을 입력하거나 아래 예시를 선택해 주세요."
+  );
 }
 
 initPlusOne();
